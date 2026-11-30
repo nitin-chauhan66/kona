@@ -17,7 +17,7 @@ export interface AutoWireSummary {
 }
 
 function cloneDesign(design: KonaDesign): KonaDesign {
-  return JSON.parse(JSON.stringify(design)) as KonaDesign;
+  return structuredClone(design);
 }
 
 function isInputConnected(design: KonaDesign, instanceId: string, portId: string): boolean {

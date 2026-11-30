@@ -30,15 +30,35 @@ export class RtlPreviewPanel {
   }
 
   private bindControls(): void {
-    document.querySelectorAll('.rtl-file-tab[data-rtl-file]').forEach(btn => {
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.rtl-file-tab[data-rtl-file]'));
+    const activateTab = (btn: HTMLButtonElement, moveFocus = false) => {
+      const file = btn.getAttribute('data-rtl-file') as RtlViewFile | null;
+      if (!file) return;
+      this.activeFile = file;
+      tabs.forEach(tab => {
+        const selected = tab === btn;
+        tab.classList.toggle('active', selected);
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      document.getElementById('sv-code-panel')?.setAttribute('aria-labelledby', btn.id);
+      this.paint();
+      if (moveFocus) btn.focus();
+    };
+
+    tabs.forEach((btn, index) => {
       btn.addEventListener('click', () => {
-        const file = btn.getAttribute('data-rtl-file') as RtlViewFile | null;
-        if (!file) return;
-        this.activeFile = file;
-        document.querySelectorAll('.rtl-file-tab[data-rtl-file]').forEach(b =>
-          b.classList.toggle('active', b === btn)
-        );
-        this.paint();
+        activateTab(btn);
+      });
+      btn.addEventListener('keydown', (event) => {
+        let nextIndex: number | null = null;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex === null) return;
+        event.preventDefault();
+        activateTab(tabs[nextIndex], true);
       });
     });
 

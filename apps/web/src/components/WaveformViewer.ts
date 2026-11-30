@@ -6,6 +6,7 @@
  */
 
 import { VcdTrace, formatSignalValue } from '../../../../packages/core/dist/vcd.js';
+import { escapeHtml } from '../utils/html.js';
 
 export class WaveformViewer {
   private readonly container: HTMLElement;
@@ -20,6 +21,8 @@ export class WaveformViewer {
   private needsFit = false;
   private isScrubbing = false;
   private resizeObserver: ResizeObserver | null = null;
+  private readonly signalValueElements = new Map<string, HTMLElement>();
+  private cursorAnnouncementTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -27,9 +30,9 @@ export class WaveformViewer {
       <div class="waveform-shell">
         <div class="waveform-toolbar">
           <div class="wf-btn-group">
-            <button class="wf-btn" id="wf-zoom-in" title="Zoom In">+</button>
-            <button class="wf-btn" id="wf-zoom-out" title="Zoom Out">-</button>
-            <button class="wf-btn" id="wf-zoom-reset" title="Fit Timeline">Fit</button>
+            <button type="button" class="wf-btn" id="wf-zoom-in" title="Zoom In" aria-label="Zoom in">+</button>
+            <button type="button" class="wf-btn" id="wf-zoom-out" title="Zoom Out" aria-label="Zoom out">-</button>
+            <button type="button" class="wf-btn" id="wf-zoom-reset" title="Fit Timeline" aria-label="Fit timeline">Fit</button>
           </div>
           <div class="wf-radix-picker">
             <label for="wf-radix-select">Radix:</label>
@@ -39,13 +42,17 @@ export class WaveformViewer {
               <option value="bin">Bin</option>
             </select>
           </div>
-          <span class="wf-hint">Click or drag timeline to scrub cursor &bull; Scroll to zoom</span>
+          <span class="wf-hint" id="wf-hint">Click or drag to scrub &bull; Arrow keys move cursor, Home/End jump &bull; Scroll to zoom</span>
           <div class="wf-cursor-info" id="wf-cursor-val">Cursor: None</div>
+          <span id="wf-cursor-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
         </div>
         <div class="waveform-body">
-          <div class="waveform-sidebar" id="wf-sidebar"></div>
+          <div class="waveform-sidebar" id="wf-sidebar-container">
+            <div class="wf-sidebar-header">Signal</div>
+            <div id="wf-sidebar" role="list" aria-label="Waveform signal names and values"></div>
+          </div>
           <div class="waveform-canvas-wrap">
-            <canvas id="wf-canvas"></canvas>
+            <canvas id="wf-canvas" tabindex="0" aria-label="Waveform plot. Use arrow keys to move the time cursor; Home and End jump to the beginning and end." aria-describedby="wf-hint wf-cursor-val" aria-keyshortcuts="ArrowLeft ArrowRight Home End"></canvas>
           </div>
         </div>
       </div>
@@ -188,7 +195,32 @@ export class WaveformViewer {
       this.render();
     }, { passive: false });
 
-    const sb = this.container.querySelector('#wf-sidebar') as HTMLElement | null;
+    this.canvas.addEventListener('keydown', (event) => {
+      if (!this.trace) return;
+      const step = Math.max(1, Math.ceil(this.trace.maxTime / 100));
+      if (event.key === 'ArrowLeft') {
+        this.cursorTime = Math.max(0, (this.cursorTime ?? 0) - step);
+      } else if (event.key === 'ArrowRight') {
+        this.cursorTime = Math.min(this.trace.maxTime, (this.cursorTime ?? 0) + step);
+      } else if (event.key === 'Home') {
+        this.cursorTime = 0;
+      } else if (event.key === 'End') {
+        this.cursorTime = this.trace.maxTime;
+      } else {
+        return;
+      }
+      event.preventDefault();
+      this.render();
+      const announcement = this.container.querySelector('#wf-cursor-announcement');
+      if (announcement) {
+        if (this.cursorAnnouncementTimer !== null) clearTimeout(this.cursorAnnouncementTimer);
+        this.cursorAnnouncementTimer = setTimeout(() => {
+          announcement.textContent = `Cursor at ${this.cursorTime} ${this.trace?.timescale || ''}`.trim();
+        }, 180);
+      }
+    });
+
+    const sb = this.container.querySelector('#wf-sidebar-container') as HTMLElement | null;
     sb?.addEventListener('scroll', () => {
       this.scrollY = sb.scrollTop;
       this.render();
@@ -422,22 +454,29 @@ export class WaveformViewer {
 
   private rebuildSidebar(): void {
     const sb = this.container.querySelector('#wf-sidebar') as HTMLElement | null;
-    if (!sb || !this.trace) return;
+    const sidebarContainer = this.container.querySelector('#wf-sidebar-container') as HTMLElement | null;
+    if (!sb || !sidebarContainer || !this.trace) return;
 
-    let html = '<div class="wf-sidebar-header">Signal</div>';
+    this.signalValueElements.clear();
+    let html = '';
     for (const sig of this.trace.signals) {
       const formattedVal = this.getCursorSignalValue(sig.name, sig.width);
       const isBus = sig.width > 1;
+      const safeName = escapeHtml(sig.name);
 
       html += `
-        <div class="wf-sig-row ${isBus ? 'is-bus' : ''}">
-          <span class="wf-sig-name" title="${sig.name}">${sig.name}</span>
-          <span class="wf-sig-val" data-sig-name="${sig.name}">${formattedVal}</span>
+        <div class="wf-sig-row ${isBus ? 'is-bus' : ''}" role="listitem">
+          <span class="wf-sig-name" title="${safeName}">${safeName}</span>
+          <span class="wf-sig-val" data-sig-name="${safeName}">${formattedVal}</span>
         </div>
       `;
     }
     sb.innerHTML = html;
-    sb.scrollTop = 0;
+    sb.querySelectorAll<HTMLElement>('.wf-sig-val').forEach(valueEl => {
+      const signalName = valueEl.dataset.sigName;
+      if (signalName) this.signalValueElements.set(signalName, valueEl);
+    });
+    sidebarContainer.scrollTop = 0;
   }
 
   private updateSidebarValues(): void {
@@ -448,7 +487,7 @@ export class WaveformViewer {
       return;
     }
     for (const sig of this.trace.signals) {
-      const valEl = sb.querySelector(`.wf-sig-val[data-sig-name="${sig.name}"]`);
+      const valEl = this.signalValueElements.get(sig.name);
       if (valEl) {
         valEl.textContent = this.getCursorSignalValue(sig.name, sig.width);
       }

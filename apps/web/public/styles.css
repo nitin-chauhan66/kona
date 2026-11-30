@@ -3,6 +3,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: dark;
   --md-sys-color-primary: #a8c7fa;
   --md-sys-color-on-primary: #042e6f;
   --md-sys-color-primary-container: #0842a0;
@@ -83,7 +84,6 @@ body.md3-theme {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  user-select: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -134,6 +134,11 @@ body.md3-theme {
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  text-align: left;
+  color: inherit;
+  border: 0;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  font: inherit;
 }
 
 .logo-icon-wrap {
@@ -222,6 +227,7 @@ body.md3-theme {
 
 /* DRC Status Chip with ::before dot (preserves exact textContent for tests) */
 .status-chip {
+  appearance: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -234,6 +240,7 @@ body.md3-theme {
   flex-shrink: 0;
   transition: all var(--md-motion-duration-short) var(--md-motion-easing);
   border: 1px solid transparent;
+  font-family: inherit;
 }
 
 .status-chip::before {
@@ -519,6 +526,11 @@ body.md3-theme {
   outline: none;
 }
 
+.layout-resizer:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
 .search-input::placeholder {
   color: var(--md-sys-color-outline);
 }
@@ -586,6 +598,10 @@ body.md3-theme {
 }
 
 .catalog-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
   background: var(--md-sys-color-surface-container);
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: var(--md-shape-corner-md);
@@ -652,6 +668,7 @@ body.md3-theme {
 }
 
 .catalog-card-title {
+  display: block;
   font-size: 12.5px;
   font-weight: 600;
   color: var(--md-sys-color-on-surface);
@@ -659,6 +676,7 @@ body.md3-theme {
 }
 
 .catalog-card-desc {
+  display: block;
   font-size: 11px;
   color: var(--md-sys-color-on-surface-variant);
   line-height: 1.4;
@@ -668,6 +686,7 @@ body.md3-theme {
    Center Canvas Viewport
    ========================================================================== */
 .canvas-viewport {
+  user-select: none;
   flex: 1;
   min-width: 0;
   position: relative;
@@ -678,6 +697,10 @@ body.md3-theme {
 
 .canvas-viewport.drag-over {
   box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+}
+
+#schematic-canvas:focus-visible {
+  outline-offset: -2px;
 }
 
 #schematic-canvas {
@@ -1040,6 +1063,15 @@ body.md3-theme {
   box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.25);
 }
 
+.kona-input:focus-visible,
+.kona-input-sm:focus-visible,
+.kona-select:focus-visible,
+.wf-select:focus-visible,
+.search-input:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
 .params-list {
   display: flex;
   flex-direction: column;
@@ -1188,9 +1220,9 @@ body.md3-theme {
 }
 
 .drc-panel-header {
+  width: 100%;
   padding: 9px 12px;
   background: var(--md-sys-color-surface-container-low);
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1249,6 +1281,18 @@ body.md3-theme {
 }
 
 .drc-item.clickable {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.drc-item.clickable {
   cursor: pointer;
 }
 .drc-item.clickable:hover {
@@ -1268,11 +1312,16 @@ body.md3-theme {
 }
 
 .drc-item-rule {
+  display: block;
   font-weight: 700;
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 2px;
+}
+
+.drc-item-msg {
+  display: block;
 }
 
 /* ==========================================================================
@@ -1645,6 +1694,9 @@ body.md3-theme {
 }
 
 .wf-sidebar-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   height: 28px;
   display: flex;
   align-items: center;
@@ -1729,8 +1781,14 @@ body.md3-theme {
   display: flex;
   align-items: center;
   gap: 8px;
-  animation: toastIn var(--md-motion-duration-medium) var(--md-motion-easing);
   pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toastIn var(--md-motion-duration-medium) var(--md-motion-easing);
+    transition: opacity 0.25s ease;
+  }
 }
 
 .toast.success { border-left: 4px solid var(--md-sys-color-success); }
@@ -1743,18 +1801,18 @@ body.md3-theme {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ==========================================================================
-   Google Material 3 Dialog: Keyboard Shortcuts
-   ========================================================================== */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.md-dialog::backdrop {
   background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10000;
 }
 
 .modal-card.md-dialog {
@@ -1766,6 +1824,10 @@ body.md3-theme {
   box-shadow: var(--md-elevation-4);
   overflow: hidden;
   padding: 24px;
+}
+
+dialog.md-dialog {
+  margin: auto;
 }
 
 .modal-header.md-dialog-header {
@@ -1782,7 +1844,7 @@ body.md3-theme {
   color: var(--md-sys-color-primary);
 }
 
-.modal-header.md-dialog-header h3 {
+.modal-header.md-dialog-header h1 {
   font-size: 18px;
   font-weight: 700;
   color: var(--md-sys-color-on-surface);
@@ -2802,6 +2864,105 @@ button.pin-chip:hover {
   outline-offset: 1px;
 }
 
+.visually-hidden:not(:focus-within, :active) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 10000;
+  transform: translateY(-150%);
+  padding: 10px 14px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: var(--md-shape-corner-sm);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+:where(button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 1em);
+    min-block-size: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible,
+  .layout-resizer:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .catalog-card,
+  .status-chip,
+  .drc-item,
+  .kona-input,
+  .kona-select {
+    border-color: ButtonText;
+  }
+
+  .kona-input:focus-visible,
+  .kona-input-sm:focus-visible,
+  .kona-select:focus-visible,
+  .wf-select:focus-visible,
+  .search-input:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .drawer-tab[aria-selected="true"],
+  .rtl-file-tab[aria-selected="true"] {
+    border-bottom: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-bottom-drawer {
+    transition: none;
+  }
+
+  .sidebar-left,
+  .sidebar-right {
+    transition-property: opacity;
+  }
+
+  .catalog-card {
+    transition-property: background-color, border-color, box-shadow;
+  }
+
+  .catalog-card:hover {
+    transform: none;
+  }
+
+  .layout-resizer::after {
+    transition-property: background-color, box-shadow;
+  }
+
+  .toast {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* ==========================================================================
    Beginner Democratization: Chip Wizard, Simple Mode, Auto-Wire & Plain Cards
    ========================================================================== */
@@ -2866,8 +3027,12 @@ button.pin-chip:hover {
   width: 720px;
   max-width: 94vw;
   max-height: 88vh;
-  display: flex;
+  overflow: hidden;
   flex-direction: column;
+}
+
+.modal-card.md-dialog.wizard-dialog[open] {
+  display: flex;
 }
 
 .wizard-body {

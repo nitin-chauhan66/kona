@@ -49,8 +49,12 @@ export class CatalogPanel {
     const filterChips = document.querySelectorAll('.md-filter-chip');
     filterChips.forEach(chip => {
       chip.addEventListener('click', () => {
-        filterChips.forEach(c => c.classList.remove('active'));
+        filterChips.forEach(c => {
+          c.classList.remove('active');
+          c.setAttribute('aria-pressed', 'false');
+        });
         chip.classList.add('active');
+        chip.setAttribute('aria-pressed', 'true');
         this.activeFilter = chip.getAttribute('data-filter') || 'all';
         this.render();
       });
@@ -85,17 +89,17 @@ export class CatalogPanel {
         const title = this.simpleMode ? plain.friendlyName : mod.name;
         const desc = this.simpleMode ? plain.whatItDoes : mod.description;
         return `
-        <div class="catalog-card" role="button" tabindex="0" draggable="true" data-module-id="${mod.id}" title="${escapeHtml(mod.description)}">
-          <div class="catalog-card-header">
-            <span class="catalog-category-tag ${mod.category}">${this.simpleMode ? plain.analogy : mod.category}</span>
+        <button type="button" class="catalog-card" draggable="true" data-module-id="${escapeHtml(mod.id)}" title="${escapeHtml(mod.description)}">
+          <span class="catalog-card-header">
+            <span class="catalog-category-tag ${mod.category}">${escapeHtml(this.simpleMode ? plain.analogy : mod.category)}</span>
             <span class="catalog-meta-right">
               <span class="catalog-port-count">${mod.ports.length}p</span>
               <span class="catalog-add-btn">+ Add</span>
             </span>
-          </div>
-          <div class="catalog-card-title">${escapeHtml(title)}</div>
-          <div class="catalog-card-desc">${escapeHtml(desc)}</div>
-        </div>
+          </span>
+          <span class="catalog-card-title">${escapeHtml(title)}</span>
+          <span class="catalog-card-desc">${escapeHtml(desc)}</span>
+        </button>
       `;
       }).join('');
 
@@ -105,13 +109,6 @@ export class CatalogPanel {
           if (modId) this.callbacks.onAddModule(modId);
         };
         card.addEventListener('click', triggerAdd);
-        card.addEventListener('keydown', (e) => {
-          const ke = e as KeyboardEvent;
-          if (ke.key === 'Enter' || ke.key === ' ') {
-            ke.preventDefault();
-            triggerAdd();
-          }
-        });
 
         card.addEventListener('dragstart', (e) => {
           const modId = card.getAttribute('data-module-id');

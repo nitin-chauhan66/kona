@@ -65,7 +65,7 @@ export class InspectorPanel {
         </div>
 
         <div class="inspector-section">
-          <label class="section-title">Chip Specification</label>
+          <h4 class="section-title">Chip Specification</h4>
           <div class="spec-form">
             <label class="spec-field">
               <span>Chip Name</span>
@@ -97,7 +97,7 @@ export class InspectorPanel {
         </div>
 
         <div class="inspector-section">
-          <label class="section-title">Estimated PPA &amp; Pin Budget (${escapeHtml(report.pdk.shortName)})</label>
+          <h4 class="section-title">Estimated PPA &amp; Pin Budget (${escapeHtml(report.pdk.shortName)})</h4>
           <div class="inspector-design-summary" style="margin-top:0;">
             <div class="summary-row"><span>Logic Size</span><strong>~${report.ppa.estimatedGates.toLocaleString()} GE</strong></div>
             <div class="summary-row"><span>On-Chip SRAM</span><strong>${report.ppa.sramKbytes} KB</strong></div>
@@ -108,7 +108,7 @@ export class InspectorPanel {
         </div>
 
         <div class="inspector-section">
-          <label class="section-title">System Memory Map (${report.memoryMap.length})</label>
+          <h4 class="section-title">System Memory Map (${report.memoryMap.length})</h4>
           <div class="memmap-list">
             ${report.memoryMap.length === 0
               ? '<div class="empty-text">No bus crossbar in design (streaming datapath).</div>'
@@ -126,7 +126,7 @@ export class InspectorPanel {
         </div>
 
         <div class="inspector-section">
-          <label class="section-title">Stage 1 Readiness</label>
+          <h4 class="section-title">Stage 1 Readiness</h4>
           <div class="stage1-checklist">
             ${report.checklist.map(item => `
               <div class="stage1-check ${item.status}" title="${escapeHtml(item.detail)}">
@@ -199,14 +199,14 @@ export class InspectorPanel {
           <strong>${escapeHtml(plain.friendlyName)}</strong>
           <span>${escapeHtml(plain.whatItDoes)}</span>
         </div>
-        <p class="inspector-desc">${modDef?.description || ''}</p>
+        <p class="inspector-desc">${escapeHtml(modDef?.description || '')}</p>
       </div>
     `;
 
     if (instDiags.length > 0) {
       html += `
         <div class="inspector-alerts">
-          ${instDiags.map(d => `<div class="inspector-alert ${d.severity}"><strong>${d.rule}:</strong> ${escapeHtml(d.message)}</div>`).join('')}
+          ${instDiags.map(d => `<div class="inspector-alert ${escapeHtml(d.severity)}"><strong>${escapeHtml(d.rule)}:</strong> ${escapeHtml(d.message)}</div>`).join('')}
         </div>
       `;
     }
@@ -218,26 +218,27 @@ export class InspectorPanel {
       </div>
 
       <div class="inspector-section">
-        <label class="section-title">Parameters</label>
+        <h4 class="section-title">Parameters</h4>
         <div class="params-list">
     `;
 
     if (modDef && modDef.parameters.length > 0) {
-      for (const p of modDef.parameters) {
+      for (const [paramIndex, p] of modDef.parameters.entries()) {
         const val = inst.parameters[p.name] !== undefined ? inst.parameters[p.name] : p.default;
+        const paramId = `inspector-param-${paramIndex}`;
         html += `
           <div class="param-row">
-            <div class="param-meta">
-              <span class="param-name">${p.name}</span>
-              <span class="param-desc">${p.description}</span>
-            </div>
+            <label class="param-meta" for="${paramId}">
+              <span class="param-name">${escapeHtml(p.name)}</span>
+              <span class="param-desc">${escapeHtml(p.description)}</span>
+            </label>
         `;
         if (p.type === 'boolean') {
-          html += `<input type="checkbox" class="param-bool" data-param="${p.name}" ${val ? 'checked' : ''} />`;
+          html += `<input id="${paramId}" type="checkbox" class="param-bool" data-param="${escapeHtml(p.name)}" ${val ? 'checked' : ''} />`;
         } else if (p.type === 'integer') {
-          html += `<input type="number" class="kona-input param-num" data-param="${p.name}" value="${val}" />`;
+          html += `<input id="${paramId}" type="number" class="kona-input param-num" data-param="${escapeHtml(p.name)}" value="${escapeHtml(String(val))}" />`;
         } else {
-          html += `<input type="text" class="kona-input param-str" data-param="${p.name}" value="${escapeHtml(String(val))}" />`;
+          html += `<input id="${paramId}" type="text" class="kona-input param-str" data-param="${escapeHtml(p.name)}" value="${escapeHtml(String(val))}" />`;
         }
         html += `</div>`;
       }
@@ -249,7 +250,7 @@ export class InspectorPanel {
         </div>
       </div>
       <div class="inspector-section">
-        <label class="section-title">Ports (${modDef?.ports.length || 0})</label>
+        <h4 class="section-title">Ports (${modDef?.ports.length || 0})</h4>
         <div class="ports-list">
     `;
 
@@ -260,8 +261,8 @@ export class InspectorPanel {
         html += `
           <div class="port-row" title="${escapeHtml(port.description || port.name)}">
             <span class="port-dir ${port.direction}">${port.direction.toUpperCase()}</span>
-            <span class="port-name">${port.name}${isBus ? `[${ew - 1}:0]` : ''}</span>
-            <span class="port-type">${port.type}</span>
+            <span class="port-name">${escapeHtml(port.name)}${isBus ? `[${ew - 1}:0]` : ''}</span>
+            <span class="port-type">${escapeHtml(port.type)}</span>
           </div>
         `;
       }
@@ -281,7 +282,7 @@ export class InspectorPanel {
       if (!el) return;
       el.addEventListener('change', () => apply(el));
       el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') el.blur();
+        if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) el.blur();
       });
     };
 
@@ -341,7 +342,7 @@ export class InspectorPanel {
     if (netDiags.length > 0) {
       html += `
         <div class="inspector-alerts">
-          ${netDiags.map(d => `<div class="inspector-alert ${d.severity}"><strong>${d.rule}:</strong> ${escapeHtml(d.message)}</div>`).join('')}
+          ${netDiags.map(d => `<div class="inspector-alert ${escapeHtml(d.severity)}"><strong>${escapeHtml(d.rule)}:</strong> ${escapeHtml(d.message)}</div>`).join('')}
         </div>
       `;
     }
@@ -353,7 +354,7 @@ export class InspectorPanel {
       </div>
 
       <div class="inspector-section">
-        <label class="section-title">Driver Source</label>
+        <h4 class="section-title">Driver Source</h4>
         <div class="port-row">
           <span class="port-dir output">SRC</span>
           <span class="port-name">${net.source ? `${escapeHtml(instName(net.source.instanceId))}.${escapeHtml(net.source.portId)}` : 'Undriven'}</span>
@@ -361,7 +362,7 @@ export class InspectorPanel {
       </div>
 
       <div class="inspector-section">
-        <label class="section-title">Target Receivers (${net.targets.length})</label>
+        <h4 class="section-title">Target Receivers (${net.targets.length})</h4>
         <div class="ports-list">
           ${net.targets.length === 0
             ? '<div class="empty-text">No target pins connected.</div>'
@@ -389,7 +390,7 @@ export class InspectorPanel {
       this.callbacks.onMutate();
     });
     netNameInput?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') netNameInput.blur();
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) netNameInput.blur();
     });
 
     document.getElementById('btn-focus-net')?.addEventListener('click', () => this.callbacks.onFocusNet(net.id));
