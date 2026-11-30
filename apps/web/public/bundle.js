@@ -1432,7 +1432,7 @@ var require_auto_wire = __commonJS({
     exports.autoWireDesign = autoWireDesign3;
     var catalog_js_1 = require_catalog2();
     function cloneDesign(design) {
-      return JSON.parse(JSON.stringify(design));
+      return structuredClone(design);
     }
     function isInputConnected(design, instanceId, portId) {
       return design.nets.some((n) => n.targets.some((t) => t.instanceId === instanceId && t.portId === portId));
@@ -6382,8 +6382,12 @@ var CatalogPanel = class {
     const filterChips = document.querySelectorAll(".md-filter-chip");
     filterChips.forEach((chip) => {
       chip.addEventListener("click", () => {
-        filterChips.forEach((c) => c.classList.remove("active"));
+        filterChips.forEach((c) => {
+          c.classList.remove("active");
+          c.setAttribute("aria-pressed", "false");
+        });
         chip.classList.add("active");
+        chip.setAttribute("aria-pressed", "true");
         this.activeFilter = chip.getAttribute("data-filter") || "all";
         this.render();
       });
@@ -6413,17 +6417,17 @@ var CatalogPanel = class {
         const title = this.simpleMode ? plain.friendlyName : mod.name;
         const desc = this.simpleMode ? plain.whatItDoes : mod.description;
         return `
-        <div class="catalog-card" role="button" tabindex="0" draggable="true" data-module-id="${mod.id}" title="${escapeHtml(mod.description)}">
-          <div class="catalog-card-header">
-            <span class="catalog-category-tag ${mod.category}">${this.simpleMode ? plain.analogy : mod.category}</span>
+        <button type="button" class="catalog-card" draggable="true" data-module-id="${escapeHtml(mod.id)}" title="${escapeHtml(mod.description)}">
+          <span class="catalog-card-header">
+            <span class="catalog-category-tag ${mod.category}">${escapeHtml(this.simpleMode ? plain.analogy : mod.category)}</span>
             <span class="catalog-meta-right">
               <span class="catalog-port-count">${mod.ports.length}p</span>
               <span class="catalog-add-btn">+ Add</span>
             </span>
-          </div>
-          <div class="catalog-card-title">${escapeHtml(title)}</div>
-          <div class="catalog-card-desc">${escapeHtml(desc)}</div>
-        </div>
+          </span>
+          <span class="catalog-card-title">${escapeHtml(title)}</span>
+          <span class="catalog-card-desc">${escapeHtml(desc)}</span>
+        </button>
       `;
       }).join("");
       this.listEl.querySelectorAll(".catalog-card").forEach((card) => {
@@ -6432,13 +6436,6 @@ var CatalogPanel = class {
           if (modId) this.callbacks.onAddModule(modId);
         };
         card.addEventListener("click", triggerAdd);
-        card.addEventListener("keydown", (e) => {
-          const ke = e;
-          if (ke.key === "Enter" || ke.key === " ") {
-            ke.preventDefault();
-            triggerAdd();
-          }
-        });
         card.addEventListener("dragstart", (e) => {
           const modId = card.getAttribute("data-module-id");
           const dragEvent = e;
@@ -6466,32 +6463,26 @@ var DrcPanel = class {
     const drcToggle = document.getElementById("drc-panel-toggle");
     const drcContainer = document.querySelector(".drc-panel-container");
     const drcBody = document.getElementById("drc-panel-body");
-    const onActivateKey = (e, fn) => {
-      const ke = e;
-      if (ke.key === "Enter" || ke.key === " ") {
-        ke.preventDefault();
-        fn();
-      }
-    };
     const toggleDrc = () => {
       if (!drcBody || !drcContainer) return;
       const collapsed = drcContainer.classList.toggle("collapsed");
       drcBody.style.display = collapsed ? "none" : "flex";
+      drcToggle?.setAttribute("aria-expanded", String(!collapsed));
     };
     drcToggle?.addEventListener("click", toggleDrc);
-    drcToggle?.addEventListener("keydown", (e) => onActivateKey(e, toggleDrc));
     const openDrc = () => {
       this.callbacks.onEnsureVisible();
       if (drcBody && drcContainer) {
         drcContainer.classList.remove("collapsed");
         drcBody.style.display = "flex";
+        drcToggle?.setAttribute("aria-expanded", "true");
       }
     };
     drcChip?.addEventListener("click", openDrc);
-    drcChip?.addEventListener("keydown", (e) => onActivateKey(e, openDrc));
   }
   update(diagnostics) {
     const chipEl = document.getElementById("drc-status-chip");
+    const statusLabelEl = document.getElementById("drc-status-label");
     const badgeEl = document.getElementById("drc-badge-count");
     const panelEl = document.getElementById("drc-panel-body");
     const errors = diagnostics.filter((d) => d.severity === "error");
@@ -6499,14 +6490,18 @@ var DrcPanel = class {
     if (chipEl) {
       if (errors.length > 0) {
         chipEl.className = "status-chip error md-chip";
-        chipEl.textContent = `${errors.length} DRC Error${errors.length > 1 ? "s" : ""}`;
+        if (statusLabelEl) statusLabelEl.textContent = `${errors.length} DRC Error${errors.length > 1 ? "s" : ""}`;
       } else if (warnings.length > 0) {
         chipEl.className = "status-chip warning md-chip";
-        chipEl.textContent = `${warnings.length} DRC Warning${warnings.length > 1 ? "s" : ""}`;
+        if (statusLabelEl) statusLabelEl.textContent = `${warnings.length} DRC Warning${warnings.length > 1 ? "s" : ""}`;
       } else {
         chipEl.className = "status-chip success md-chip";
-        chipEl.textContent = "DRC Passed";
+        if (statusLabelEl) statusLabelEl.textContent = "DRC Passed";
       }
+      chipEl.setAttribute(
+        "aria-label",
+        `${statusLabelEl?.textContent || chipEl.textContent}; view design rule diagnostics`
+      );
     }
     if (badgeEl) {
       if (errors.length > 0) {
@@ -6531,11 +6526,12 @@ var DrcPanel = class {
     const fixBannerHtml = hasFixableWiring && this.callbacks.onAutoWire ? `<button type="button" id="btn-auto-wire" class="btn-auto-wire" title="Automatically connect clock and reset pins">Auto-Wire Clocks &amp; Fix</button>` : "";
     panelEl.innerHTML = fixBannerHtml + diagnostics.map((d) => {
       const targetAttr = d.instanceId ? `data-focus-inst="${escapeHtml(d.instanceId)}"` : d.netId ? `data-focus-net="${escapeHtml(d.netId)}"` : "";
+      const itemTag = targetAttr ? 'button type="button"' : "div";
       return `
-        <div class="drc-item ${d.severity} ${targetAttr ? "clickable" : ""}" ${targetAttr} title="${targetAttr ? "Click to focus on canvas" : ""}">
-          <div class="drc-item-rule">${d.rule}</div>
-          <div class="drc-item-msg">${escapeHtml(d.message)}</div>
-        </div>
+        <${itemTag} class="drc-item ${escapeHtml(d.severity)} ${targetAttr ? "clickable" : ""}" ${targetAttr} ${targetAttr ? 'title="Focus diagnostic on canvas"' : ""}>
+          <span class="drc-item-rule">${escapeHtml(d.rule)}</span>
+          <span class="drc-item-msg">${escapeHtml(d.message)}</span>
+        </${itemTag.split(" ")[0]}>
       `;
     }).join("");
     document.getElementById("btn-auto-wire")?.addEventListener("click", () => {
@@ -6590,7 +6586,7 @@ var InspectorPanel = class {
         </div>
 
         <div class="inspector-section">
-          <label class="section-title">Chip Specification</label>
+          <h4 class="section-title">Chip Specification</h4>
           <div class="spec-form">
             <label class="spec-field">
               <span>Chip Name</span>
@@ -6622,7 +6618,7 @@ var InspectorPanel = class {
         </div>
 
         <div class="inspector-section">
-          <label class="section-title">Estimated PPA &amp; Pin Budget (${escapeHtml(report.pdk.shortName)})</label>
+          <h4 class="section-title">Estimated PPA &amp; Pin Budget (${escapeHtml(report.pdk.shortName)})</h4>
           <div class="inspector-design-summary" style="margin-top:0;">
             <div class="summary-row"><span>Logic Size</span><strong>~${report.ppa.estimatedGates.toLocaleString()} GE</strong></div>
             <div class="summary-row"><span>On-Chip SRAM</span><strong>${report.ppa.sramKbytes} KB</strong></div>
@@ -6633,7 +6629,7 @@ var InspectorPanel = class {
         </div>
 
         <div class="inspector-section">
-          <label class="section-title">System Memory Map (${report.memoryMap.length})</label>
+          <h4 class="section-title">System Memory Map (${report.memoryMap.length})</h4>
           <div class="memmap-list">
             ${report.memoryMap.length === 0 ? '<div class="empty-text">No bus crossbar in design (streaming datapath).</div>' : report.memoryMap.map((r) => `
                 <div class="memmap-row ${r.overlapsWith ? "overlap" : ""}">
@@ -6648,7 +6644,7 @@ var InspectorPanel = class {
         </div>
 
         <div class="inspector-section">
-          <label class="section-title">Stage 1 Readiness</label>
+          <h4 class="section-title">Stage 1 Readiness</h4>
           <div class="stage1-checklist">
             ${report.checklist.map((item) => `
               <div class="stage1-check ${item.status}" title="${escapeHtml(item.detail)}">
@@ -6714,13 +6710,13 @@ var InspectorPanel = class {
           <strong>${escapeHtml(plain.friendlyName)}</strong>
           <span>${escapeHtml(plain.whatItDoes)}</span>
         </div>
-        <p class="inspector-desc">${modDef?.description || ""}</p>
+        <p class="inspector-desc">${escapeHtml(modDef?.description || "")}</p>
       </div>
     `;
     if (instDiags.length > 0) {
       html += `
         <div class="inspector-alerts">
-          ${instDiags.map((d) => `<div class="inspector-alert ${d.severity}"><strong>${d.rule}:</strong> ${escapeHtml(d.message)}</div>`).join("")}
+          ${instDiags.map((d) => `<div class="inspector-alert ${escapeHtml(d.severity)}"><strong>${escapeHtml(d.rule)}:</strong> ${escapeHtml(d.message)}</div>`).join("")}
         </div>
       `;
     }
@@ -6731,25 +6727,26 @@ var InspectorPanel = class {
       </div>
 
       <div class="inspector-section">
-        <label class="section-title">Parameters</label>
+        <h4 class="section-title">Parameters</h4>
         <div class="params-list">
     `;
     if (modDef && modDef.parameters.length > 0) {
-      for (const p of modDef.parameters) {
+      for (const [paramIndex, p] of modDef.parameters.entries()) {
         const val = inst.parameters[p.name] !== void 0 ? inst.parameters[p.name] : p.default;
+        const paramId = `inspector-param-${paramIndex}`;
         html += `
           <div class="param-row">
-            <div class="param-meta">
-              <span class="param-name">${p.name}</span>
-              <span class="param-desc">${p.description}</span>
-            </div>
+            <label class="param-meta" for="${paramId}">
+              <span class="param-name">${escapeHtml(p.name)}</span>
+              <span class="param-desc">${escapeHtml(p.description)}</span>
+            </label>
         `;
         if (p.type === "boolean") {
-          html += `<input type="checkbox" class="param-bool" data-param="${p.name}" ${val ? "checked" : ""} />`;
+          html += `<input id="${paramId}" type="checkbox" class="param-bool" data-param="${escapeHtml(p.name)}" ${val ? "checked" : ""} />`;
         } else if (p.type === "integer") {
-          html += `<input type="number" class="kona-input param-num" data-param="${p.name}" value="${val}" />`;
+          html += `<input id="${paramId}" type="number" class="kona-input param-num" data-param="${escapeHtml(p.name)}" value="${escapeHtml(String(val))}" />`;
         } else {
-          html += `<input type="text" class="kona-input param-str" data-param="${p.name}" value="${escapeHtml(String(val))}" />`;
+          html += `<input id="${paramId}" type="text" class="kona-input param-str" data-param="${escapeHtml(p.name)}" value="${escapeHtml(String(val))}" />`;
         }
         html += `</div>`;
       }
@@ -6760,7 +6757,7 @@ var InspectorPanel = class {
         </div>
       </div>
       <div class="inspector-section">
-        <label class="section-title">Ports (${modDef?.ports.length || 0})</label>
+        <h4 class="section-title">Ports (${modDef?.ports.length || 0})</h4>
         <div class="ports-list">
     `;
     if (modDef) {
@@ -6770,8 +6767,8 @@ var InspectorPanel = class {
         html += `
           <div class="port-row" title="${escapeHtml(port.description || port.name)}">
             <span class="port-dir ${port.direction}">${port.direction.toUpperCase()}</span>
-            <span class="port-name">${port.name}${isBus ? `[${ew - 1}:0]` : ""}</span>
-            <span class="port-type">${port.type}</span>
+            <span class="port-name">${escapeHtml(port.name)}${isBus ? `[${ew - 1}:0]` : ""}</span>
+            <span class="port-type">${escapeHtml(port.type)}</span>
           </div>
         `;
       }
@@ -6788,7 +6785,7 @@ var InspectorPanel = class {
       if (!el) return;
       el.addEventListener("change", () => apply(el));
       el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") el.blur();
+        if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) el.blur();
       });
     };
     bindCommitOnChange(
@@ -6840,7 +6837,7 @@ var InspectorPanel = class {
     if (netDiags.length > 0) {
       html += `
         <div class="inspector-alerts">
-          ${netDiags.map((d) => `<div class="inspector-alert ${d.severity}"><strong>${d.rule}:</strong> ${escapeHtml(d.message)}</div>`).join("")}
+          ${netDiags.map((d) => `<div class="inspector-alert ${escapeHtml(d.severity)}"><strong>${escapeHtml(d.rule)}:</strong> ${escapeHtml(d.message)}</div>`).join("")}
         </div>
       `;
     }
@@ -6851,7 +6848,7 @@ var InspectorPanel = class {
       </div>
 
       <div class="inspector-section">
-        <label class="section-title">Driver Source</label>
+        <h4 class="section-title">Driver Source</h4>
         <div class="port-row">
           <span class="port-dir output">SRC</span>
           <span class="port-name">${net.source ? `${escapeHtml(instName(net.source.instanceId))}.${escapeHtml(net.source.portId)}` : "Undriven"}</span>
@@ -6859,7 +6856,7 @@ var InspectorPanel = class {
       </div>
 
       <div class="inspector-section">
-        <label class="section-title">Target Receivers (${net.targets.length})</label>
+        <h4 class="section-title">Target Receivers (${net.targets.length})</h4>
         <div class="ports-list">
           ${net.targets.length === 0 ? '<div class="empty-text">No target pins connected.</div>' : net.targets.map((t, idx) => `
               <div class="port-row">
@@ -6882,7 +6879,7 @@ var InspectorPanel = class {
       this.callbacks.onMutate();
     });
     netNameInput?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") netNameInput.blur();
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) netNameInput.blur();
     });
     document.getElementById("btn-focus-net")?.addEventListener("click", () => this.callbacks.onFocusNet(net.id));
     this.container.querySelectorAll(".btn-disconnect-pin").forEach((btn) => {
@@ -6976,8 +6973,6 @@ function showToast(message, type = "info") {
   container.appendChild(toast);
   setTimeout(() => {
     toast.style.opacity = "0";
-    toast.style.transform = "translateY(-8px)";
-    toast.style.transition = "all 0.25s ease";
     setTimeout(() => toast.remove(), 250);
   }, 2600);
 }
@@ -6997,15 +6992,34 @@ var RtlPreviewPanel = class {
     this.bindControls();
   }
   bindControls() {
-    document.querySelectorAll(".rtl-file-tab[data-rtl-file]").forEach((btn) => {
+    const tabs = Array.from(document.querySelectorAll(".rtl-file-tab[data-rtl-file]"));
+    const activateTab = (btn, moveFocus = false) => {
+      const file = btn.getAttribute("data-rtl-file");
+      if (!file) return;
+      this.activeFile = file;
+      tabs.forEach((tab) => {
+        const selected = tab === btn;
+        tab.classList.toggle("active", selected);
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      document.getElementById("sv-code-panel")?.setAttribute("aria-labelledby", btn.id);
+      this.paint();
+      if (moveFocus) btn.focus();
+    };
+    tabs.forEach((btn, index) => {
       btn.addEventListener("click", () => {
-        const file = btn.getAttribute("data-rtl-file");
-        if (!file) return;
-        this.activeFile = file;
-        document.querySelectorAll(".rtl-file-tab[data-rtl-file]").forEach(
-          (b) => b.classList.toggle("active", b === btn)
-        );
-        this.paint();
+        activateTab(btn);
+      });
+      btn.addEventListener("keydown", (event) => {
+        let nextIndex = null;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        if (nextIndex === null) return;
+        event.preventDefault();
+        activateTab(tabs[nextIndex], true);
       });
     });
     document.getElementById("btn-export-tb")?.addEventListener("click", () => {
@@ -7072,15 +7086,17 @@ var WaveformViewer = class {
   needsFit = false;
   isScrubbing = false;
   resizeObserver = null;
+  signalValueElements = /* @__PURE__ */ new Map();
+  cursorAnnouncementTimer = null;
   constructor(container) {
     this.container = container;
     this.container.innerHTML = `
       <div class="waveform-shell">
         <div class="waveform-toolbar">
           <div class="wf-btn-group">
-            <button class="wf-btn" id="wf-zoom-in" title="Zoom In">+</button>
-            <button class="wf-btn" id="wf-zoom-out" title="Zoom Out">-</button>
-            <button class="wf-btn" id="wf-zoom-reset" title="Fit Timeline">Fit</button>
+            <button type="button" class="wf-btn" id="wf-zoom-in" title="Zoom In" aria-label="Zoom in">+</button>
+            <button type="button" class="wf-btn" id="wf-zoom-out" title="Zoom Out" aria-label="Zoom out">-</button>
+            <button type="button" class="wf-btn" id="wf-zoom-reset" title="Fit Timeline" aria-label="Fit timeline">Fit</button>
           </div>
           <div class="wf-radix-picker">
             <label for="wf-radix-select">Radix:</label>
@@ -7090,13 +7106,17 @@ var WaveformViewer = class {
               <option value="bin">Bin</option>
             </select>
           </div>
-          <span class="wf-hint">Click or drag timeline to scrub cursor &bull; Scroll to zoom</span>
+          <span class="wf-hint" id="wf-hint">Click or drag to scrub &bull; Arrow keys move cursor, Home/End jump &bull; Scroll to zoom</span>
           <div class="wf-cursor-info" id="wf-cursor-val">Cursor: None</div>
+          <span id="wf-cursor-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
         </div>
         <div class="waveform-body">
-          <div class="waveform-sidebar" id="wf-sidebar"></div>
+          <div class="waveform-sidebar" id="wf-sidebar-container">
+            <div class="wf-sidebar-header">Signal</div>
+            <div id="wf-sidebar" role="list" aria-label="Waveform signal names and values"></div>
+          </div>
           <div class="waveform-canvas-wrap">
-            <canvas id="wf-canvas"></canvas>
+            <canvas id="wf-canvas" tabindex="0" aria-label="Waveform plot. Use arrow keys to move the time cursor; Home and End jump to the beginning and end." aria-describedby="wf-hint wf-cursor-val" aria-keyshortcuts="ArrowLeft ArrowRight Home End"></canvas>
           </div>
         </div>
       </div>
@@ -7217,7 +7237,31 @@ var WaveformViewer = class {
       this.zoom = Math.max(0.2, Math.min(40, this.zoom * factor));
       this.render();
     }, { passive: false });
-    const sb = this.container.querySelector("#wf-sidebar");
+    this.canvas.addEventListener("keydown", (event) => {
+      if (!this.trace) return;
+      const step = Math.max(1, Math.ceil(this.trace.maxTime / 100));
+      if (event.key === "ArrowLeft") {
+        this.cursorTime = Math.max(0, (this.cursorTime ?? 0) - step);
+      } else if (event.key === "ArrowRight") {
+        this.cursorTime = Math.min(this.trace.maxTime, (this.cursorTime ?? 0) + step);
+      } else if (event.key === "Home") {
+        this.cursorTime = 0;
+      } else if (event.key === "End") {
+        this.cursorTime = this.trace.maxTime;
+      } else {
+        return;
+      }
+      event.preventDefault();
+      this.render();
+      const announcement = this.container.querySelector("#wf-cursor-announcement");
+      if (announcement) {
+        if (this.cursorAnnouncementTimer !== null) clearTimeout(this.cursorAnnouncementTimer);
+        this.cursorAnnouncementTimer = setTimeout(() => {
+          announcement.textContent = `Cursor at ${this.cursorTime} ${this.trace?.timescale || ""}`.trim();
+        }, 180);
+      }
+    });
+    const sb = this.container.querySelector("#wf-sidebar-container");
     sb?.addEventListener("scroll", () => {
       this.scrollY = sb.scrollTop;
       this.render();
@@ -7403,20 +7447,27 @@ var WaveformViewer = class {
   }
   rebuildSidebar() {
     const sb = this.container.querySelector("#wf-sidebar");
-    if (!sb || !this.trace) return;
-    let html = '<div class="wf-sidebar-header">Signal</div>';
+    const sidebarContainer = this.container.querySelector("#wf-sidebar-container");
+    if (!sb || !sidebarContainer || !this.trace) return;
+    this.signalValueElements.clear();
+    let html = "";
     for (const sig of this.trace.signals) {
       const formattedVal = this.getCursorSignalValue(sig.name, sig.width);
       const isBus = sig.width > 1;
+      const safeName = escapeHtml(sig.name);
       html += `
-        <div class="wf-sig-row ${isBus ? "is-bus" : ""}">
-          <span class="wf-sig-name" title="${sig.name}">${sig.name}</span>
-          <span class="wf-sig-val" data-sig-name="${sig.name}">${formattedVal}</span>
+        <div class="wf-sig-row ${isBus ? "is-bus" : ""}" role="listitem">
+          <span class="wf-sig-name" title="${safeName}">${safeName}</span>
+          <span class="wf-sig-val" data-sig-name="${safeName}">${formattedVal}</span>
         </div>
       `;
     }
     sb.innerHTML = html;
-    sb.scrollTop = 0;
+    sb.querySelectorAll(".wf-sig-val").forEach((valueEl) => {
+      const signalName = valueEl.dataset.sigName;
+      if (signalName) this.signalValueElements.set(signalName, valueEl);
+    });
+    sidebarContainer.scrollTop = 0;
   }
   updateSidebarValues() {
     const sb = this.container.querySelector("#wf-sidebar");
@@ -7426,7 +7477,7 @@ var WaveformViewer = class {
       return;
     }
     for (const sig of this.trace.signals) {
-      const valEl = sb.querySelector(`.wf-sig-val[data-sig-name="${sig.name}"]`);
+      const valEl = this.signalValueElements.get(sig.name);
       if (valEl) {
         valEl.textContent = this.getCursorSignalValue(sig.name, sig.width);
       }
@@ -7662,6 +7713,29 @@ var import_auto_wire = __toESM(require_auto_wire());
 var import_catalog7 = __toESM(require_catalog2());
 var import_pdk2 = __toESM(require_pdk2());
 var import_plain_english3 = __toESM(require_plain_english());
+
+// apps/web/src/utils/dialog.ts
+function enableDialogLightDismissFallback(dialog) {
+  if ("closedBy" in HTMLDialogElement.prototype) return;
+  let pressedOutside = false;
+  const isOutside = (event) => {
+    const rect = dialog.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+  };
+  dialog.addEventListener("pointerdown", (event) => {
+    pressedOutside = isOutside(event);
+  });
+  dialog.addEventListener("pointerup", (event) => {
+    const shouldClose = pressedOutside && isOutside(event);
+    pressedOutside = false;
+    if (shouldClose) dialog.close();
+  });
+  dialog.addEventListener("pointercancel", () => {
+    pressedOutside = false;
+  });
+}
+
+// apps/web/src/components/ChipWizardModal.ts
 var ChipWizardModal = class {
   modalEl;
   bodyEl;
@@ -7680,22 +7754,20 @@ var ChipWizardModal = class {
     this.callbacks = callbacks;
     this.modalEl = document.getElementById("chip-wizard-modal");
     this.bodyEl = document.getElementById("chip-wizard-body");
+    if (this.modalEl) enableDialogLightDismissFallback(this.modalEl);
     this.bindStaticEvents();
   }
   bindStaticEvents() {
     document.getElementById("btn-chip-wizard")?.addEventListener("click", () => this.open());
     document.getElementById("wizard-close-btn")?.addEventListener("click", () => this.close());
-    this.modalEl?.addEventListener("click", (e) => {
-      if (e.target === this.modalEl) this.close();
-    });
   }
   open() {
     if (!this.modalEl) return;
     this.render();
-    this.modalEl.style.display = "flex";
+    if (!this.modalEl.open) this.modalEl.showModal();
   }
   close() {
-    if (this.modalEl) this.modalEl.style.display = "none";
+    if (this.modalEl?.open) this.modalEl.close();
   }
   render() {
     if (!this.bodyEl) return;
@@ -7718,7 +7790,7 @@ var ChipWizardModal = class {
         <div class="wizard-fields-grid">
           <label class="spec-field">
             <span>Give your chip a name</span>
-            <input type="text" id="wizard-chip-name" class="kona-input" value="${escapeHtml(this.chipName)}" />
+            <input type="text" id="wizard-chip-name" class="kona-input" value="${escapeHtml(this.chipName)}" autofocus />
           </label>
 
           <label class="spec-field">
@@ -8454,7 +8526,7 @@ var KonaApp = class {
     container.innerHTML = `
       <label class="picker-label" for="template-select">Template:</label>
       <select id="template-select" class="kona-select">
-        ${import_catalog8.STARTER_TEMPLATES.map((t) => `<option value="${t.id}">${t.name}</option>`).join("")}
+        ${import_catalog8.STARTER_TEMPLATES.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("")}
         <option value="__blank__">+ Blank Custom Chip</option>
       </select>
     `;
@@ -8516,12 +8588,16 @@ var KonaApp = class {
     selectBtn?.addEventListener("click", () => {
       this.canvas.setToolMode("select");
       selectBtn.classList.add("active");
+      selectBtn.setAttribute("aria-pressed", "true");
       panBtn?.classList.remove("active");
+      panBtn?.setAttribute("aria-pressed", "false");
     });
     panBtn?.addEventListener("click", () => {
       this.canvas.setToolMode("pan");
       panBtn.classList.add("active");
+      panBtn.setAttribute("aria-pressed", "true");
       selectBtn?.classList.remove("active");
+      selectBtn?.setAttribute("aria-pressed", "false");
     });
     const snapBtn = document.getElementById("btn-toggle-snap");
     const snapLabel = document.getElementById("snap-status-label");
@@ -8529,6 +8605,7 @@ var KonaApp = class {
       const next = !this.canvas.isGridSnapEnabled();
       this.canvas.setGridSnap(next);
       snapBtn.classList.toggle("active", next);
+      snapBtn.setAttribute("aria-pressed", String(next));
       if (snapLabel) snapLabel.textContent = next ? "Grid Snap: 20px" : "Grid Snap: Off";
     });
     document.getElementById("btn-canvas-auto-wire")?.addEventListener("click", () => {
@@ -8573,10 +8650,11 @@ var KonaApp = class {
   }
   syncMobileBackdrop() {
     const backdrop = document.getElementById("mobile-drawer-backdrop");
-    if (!backdrop) return;
     const leftOpen = !document.querySelector(".sidebar-left")?.classList.contains("collapsed");
     const rightOpen = !document.querySelector(".sidebar-right")?.classList.contains("collapsed");
-    backdrop.classList.toggle("visible", this.isMobileLayout() && (leftOpen || rightOpen));
+    document.getElementById("btn-toggle-left-sidebar")?.setAttribute("aria-expanded", String(leftOpen));
+    document.getElementById("btn-toggle-right-sidebar")?.setAttribute("aria-expanded", String(rightOpen));
+    backdrop?.classList.toggle("visible", this.isMobileLayout() && (leftOpen || rightOpen));
   }
   closeMobileSidebars() {
     document.querySelector(".sidebar-left")?.classList.add("collapsed");
@@ -8637,15 +8715,18 @@ var KonaApp = class {
     if (this.drawerState === "minimized") {
       toggleDrawerBtn.title = "Expand Bottom Drawer";
       toggleDrawerBtn.setAttribute("aria-label", "Expand Bottom Drawer");
-      toggleDrawerBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>`;
+      toggleDrawerBtn.setAttribute("aria-expanded", "false");
+      toggleDrawerBtn.innerHTML = `<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>`;
     } else if (this.drawerState === "expanded") {
       toggleDrawerBtn.title = "Restore Default Drawer Size";
       toggleDrawerBtn.setAttribute("aria-label", "Restore Default Drawer Size");
-      toggleDrawerBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
+      toggleDrawerBtn.setAttribute("aria-expanded", "true");
+      toggleDrawerBtn.innerHTML = `<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
     } else {
       toggleDrawerBtn.title = "Minimize Bottom Drawer";
       toggleDrawerBtn.setAttribute("aria-label", "Minimize Bottom Drawer");
-      toggleDrawerBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+      toggleDrawerBtn.setAttribute("aria-expanded", "true");
+      toggleDrawerBtn.innerHTML = `<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
     }
   }
   setupHeaderActions() {
@@ -8653,23 +8734,19 @@ var KonaApp = class {
     document.getElementById("btn-zoom-out")?.addEventListener("click", () => this.canvas.zoomOut());
     document.getElementById("btn-zoom-reset")?.addEventListener("click", () => this.canvas.resetZoom());
     const modalEl = document.getElementById("shortcuts-modal");
+    if (modalEl) enableDialogLightDismissFallback(modalEl);
     const openModal = () => {
-      if (modalEl) modalEl.style.display = "flex";
+      if (modalEl && !modalEl.open) modalEl.showModal();
     };
     const closeModal = () => {
-      if (modalEl) modalEl.style.display = "none";
+      if (modalEl?.open) modalEl.close();
     };
     document.getElementById("btn-shortcuts")?.addEventListener("click", openModal);
     document.getElementById("modal-close-btn")?.addEventListener("click", closeModal);
     document.getElementById("modal-confirm-btn")?.addEventListener("click", closeModal);
-    modalEl?.addEventListener("click", (e) => {
-      if (e.target === modalEl) closeModal();
-    });
     window.addEventListener("keydown", (e) => {
       if (e.key === "?" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "")) {
         openModal();
-      } else if (e.key === "Escape" && modalEl?.style.display === "flex") {
-        closeModal();
       }
     });
     const drawerEl = document.getElementById("app-bottom-drawer");
@@ -8735,29 +8812,44 @@ var KonaApp = class {
     });
   }
   setupBottomDrawerTabs() {
-    const tabs = document.querySelectorAll(".drawer-tab");
+    const tabs = Array.from(document.querySelectorAll(".drawer-tab[data-target]"));
     const drawerEl = document.getElementById("app-bottom-drawer");
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        tabs.forEach((t) => t.classList.remove("active"));
-        tab.classList.add("active");
-        if (drawerEl?.classList.contains("minimized")) {
-          drawerEl.classList.remove("minimized");
-          this.drawerState = "normal";
-          this.syncBottomDrawerToggleIcon();
+    const activateTab = (tab, moveFocus = false) => {
+      const target = tab.dataset.target;
+      if (!target || !drawerEl) return;
+      tabs.forEach((t) => {
+        const selected = t === tab;
+        t.classList.toggle("active", selected);
+        t.setAttribute("aria-selected", String(selected));
+        t.tabIndex = selected ? 0 : -1;
+      });
+      if (drawerEl.classList.contains("minimized")) {
+        drawerEl.classList.remove("minimized");
+        this.drawerState = "normal";
+        this.syncBottomDrawerToggleIcon();
+      }
+      drawerEl.setAttribute("data-active-drawer-tab", target);
+      document.querySelectorAll(".drawer-pane").forEach((p) => p.classList.remove("active"));
+      document.getElementById(`pane-${target}`)?.classList.add("active");
+      if (target === "waveform") {
+        this.waveformViewer.resize();
+        if (typeof requestAnimationFrame === "function") {
+          requestAnimationFrame(() => this.waveformViewer.resize());
         }
-        const target = tab.getAttribute("data-target");
-        if (target && drawerEl) {
-          drawerEl.setAttribute("data-active-drawer-tab", target);
-        }
-        document.querySelectorAll(".drawer-pane").forEach((p) => p.classList.remove("active"));
-        document.getElementById(`pane-${target}`)?.classList.add("active");
-        if (target === "waveform") {
-          this.waveformViewer.resize();
-          if (typeof requestAnimationFrame === "function") {
-            requestAnimationFrame(() => this.waveformViewer.resize());
-          }
-        }
+      }
+      if (moveFocus) tab.focus();
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        let nextIndex = null;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        if (nextIndex === null) return;
+        event.preventDefault();
+        activateTab(tabs[nextIndex], true);
       });
     });
   }
@@ -8831,7 +8923,10 @@ var KonaApp = class {
 };
 
 // apps/web/src/index.ts
+var initialized = false;
 window.addEventListener("DOMContentLoaded", () => {
+  if (initialized) return;
+  initialized = true;
   try {
     new KonaApp();
     console.log("[Kona] Visual Chip Designer initialized.");

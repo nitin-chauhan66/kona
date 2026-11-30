@@ -3,6 +3,7 @@ import { STARTER_TEMPLATES } from '../../../../packages/core/dist/catalog.js';
 import { KonaDesign, PdkId } from '../../../../packages/core/dist/ir.js';
 import { createDefaultSiliconConfig } from '../../../../packages/core/dist/pdk.js';
 import { WIZARD_GOALS, WizardGoalId } from '../../../../packages/core/dist/plain-english.js';
+import { enableDialogLightDismissFallback } from '../utils/dialog.js';
 import { escapeHtml } from '../utils/html.js';
 
 export interface ChipWizardCallbacks {
@@ -15,7 +16,7 @@ export interface ChipWizardCallbacks {
  * into a fully wired, DRC-clean chip architecture ready to simulate or export.
  */
 export class ChipWizardModal {
-  private readonly modalEl: HTMLElement | null;
+  private readonly modalEl: HTMLDialogElement | null;
   private readonly bodyEl: HTMLElement | null;
   private readonly callbacks: ChipWizardCallbacks;
   private selectedGoal: WizardGoalId = 'iot_sensor';
@@ -31,27 +32,25 @@ export class ChipWizardModal {
 
   constructor(callbacks: ChipWizardCallbacks) {
     this.callbacks = callbacks;
-    this.modalEl = document.getElementById('chip-wizard-modal');
+    this.modalEl = document.getElementById('chip-wizard-modal') as HTMLDialogElement | null;
     this.bodyEl = document.getElementById('chip-wizard-body');
+    if (this.modalEl) enableDialogLightDismissFallback(this.modalEl);
     this.bindStaticEvents();
   }
 
   private bindStaticEvents(): void {
     document.getElementById('btn-chip-wizard')?.addEventListener('click', () => this.open());
     document.getElementById('wizard-close-btn')?.addEventListener('click', () => this.close());
-    this.modalEl?.addEventListener('click', (e) => {
-      if (e.target === this.modalEl) this.close();
-    });
   }
 
   public open(): void {
     if (!this.modalEl) return;
     this.render();
-    this.modalEl.style.display = 'flex';
+    if (!this.modalEl.open) this.modalEl.showModal();
   }
 
   public close(): void {
-    if (this.modalEl) this.modalEl.style.display = 'none';
+    if (this.modalEl?.open) this.modalEl.close();
   }
 
   private render(): void {
@@ -76,7 +75,7 @@ export class ChipWizardModal {
         <div class="wizard-fields-grid">
           <label class="spec-field">
             <span>Give your chip a name</span>
-            <input type="text" id="wizard-chip-name" class="kona-input" value="${escapeHtml(this.chipName)}" />
+            <input type="text" id="wizard-chip-name" class="kona-input" value="${escapeHtml(this.chipName)}" autofocus />
           </label>
 
           <label class="spec-field">

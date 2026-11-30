@@ -32,6 +32,8 @@ import { TapeoutPanel } from './components/TapeoutPanel.js';
 import { ChipWizardModal } from './components/ChipWizardModal.js';
 import { LayoutResizer } from './components/LayoutResizer.js';
 import { showToast } from './components/ToastService.js';
+import { enableDialogLightDismissFallback } from './utils/dialog.js';
+import { escapeHtml } from './utils/html.js';
 
 export class KonaApp {
   private readonly store: DesignStore;
@@ -297,7 +299,7 @@ export class KonaApp {
     container.innerHTML = `
       <label class="picker-label" for="template-select">Template:</label>
       <select id="template-select" class="kona-select">
-        ${STARTER_TEMPLATES.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
+        ${STARTER_TEMPLATES.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('')}
         <option value="__blank__">+ Blank Custom Chip</option>
       </select>
     `;
@@ -374,12 +376,16 @@ export class KonaApp {
     selectBtn?.addEventListener('click', () => {
       this.canvas.setToolMode('select');
       selectBtn.classList.add('active');
+      selectBtn.setAttribute('aria-pressed', 'true');
       panBtn?.classList.remove('active');
+      panBtn?.setAttribute('aria-pressed', 'false');
     });
     panBtn?.addEventListener('click', () => {
       this.canvas.setToolMode('pan');
       panBtn.classList.add('active');
+      panBtn.setAttribute('aria-pressed', 'true');
       selectBtn?.classList.remove('active');
+      selectBtn?.setAttribute('aria-pressed', 'false');
     });
 
     const snapBtn = document.getElementById('btn-toggle-snap');
@@ -388,6 +394,7 @@ export class KonaApp {
       const next = !this.canvas.isGridSnapEnabled();
       this.canvas.setGridSnap(next);
       snapBtn.classList.toggle('active', next);
+      snapBtn.setAttribute('aria-pressed', String(next));
       if (snapLabel) snapLabel.textContent = next ? 'Grid Snap: 20px' : 'Grid Snap: Off';
     });
 
@@ -439,10 +446,11 @@ export class KonaApp {
 
   private syncMobileBackdrop(): void {
     const backdrop = document.getElementById('mobile-drawer-backdrop');
-    if (!backdrop) return;
     const leftOpen = !document.querySelector('.sidebar-left')?.classList.contains('collapsed');
     const rightOpen = !document.querySelector('.sidebar-right')?.classList.contains('collapsed');
-    backdrop.classList.toggle('visible', this.isMobileLayout() && (leftOpen || rightOpen));
+    document.getElementById('btn-toggle-left-sidebar')?.setAttribute('aria-expanded', String(leftOpen));
+    document.getElementById('btn-toggle-right-sidebar')?.setAttribute('aria-expanded', String(rightOpen));
+    backdrop?.classList.toggle('visible', this.isMobileLayout() && (leftOpen || rightOpen));
   }
 
   private closeMobileSidebars(): void {
@@ -513,15 +521,18 @@ export class KonaApp {
     if (this.drawerState === 'minimized') {
       toggleDrawerBtn.title = 'Expand Bottom Drawer';
       toggleDrawerBtn.setAttribute('aria-label', 'Expand Bottom Drawer');
-      toggleDrawerBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>`;
+      toggleDrawerBtn.setAttribute('aria-expanded', 'false');
+      toggleDrawerBtn.innerHTML = `<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>`;
     } else if (this.drawerState === 'expanded') {
       toggleDrawerBtn.title = 'Restore Default Drawer Size';
       toggleDrawerBtn.setAttribute('aria-label', 'Restore Default Drawer Size');
-      toggleDrawerBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
+      toggleDrawerBtn.setAttribute('aria-expanded', 'true');
+      toggleDrawerBtn.innerHTML = `<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
     } else {
       toggleDrawerBtn.title = 'Minimize Bottom Drawer';
       toggleDrawerBtn.setAttribute('aria-label', 'Minimize Bottom Drawer');
-      toggleDrawerBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+      toggleDrawerBtn.setAttribute('aria-expanded', 'true');
+      toggleDrawerBtn.innerHTML = `<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
     }
   }
 
@@ -530,18 +541,16 @@ export class KonaApp {
     document.getElementById('btn-zoom-out')?.addEventListener('click', () => this.canvas.zoomOut());
     document.getElementById('btn-zoom-reset')?.addEventListener('click', () => this.canvas.resetZoom());
 
-    const modalEl = document.getElementById('shortcuts-modal');
-    const openModal = () => { if (modalEl) modalEl.style.display = 'flex'; };
-    const closeModal = () => { if (modalEl) modalEl.style.display = 'none'; };
+    const modalEl = document.getElementById('shortcuts-modal') as HTMLDialogElement | null;
+    if (modalEl) enableDialogLightDismissFallback(modalEl);
+    const openModal = () => { if (modalEl && !modalEl.open) modalEl.showModal(); };
+    const closeModal = () => { if (modalEl?.open) modalEl.close(); };
     document.getElementById('btn-shortcuts')?.addEventListener('click', openModal);
     document.getElementById('modal-close-btn')?.addEventListener('click', closeModal);
     document.getElementById('modal-confirm-btn')?.addEventListener('click', closeModal);
-    modalEl?.addEventListener('click', (e) => { if (e.target === modalEl) closeModal(); });
     window.addEventListener('keydown', (e) => {
       if (e.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '')) {
         openModal();
-      } else if (e.key === 'Escape' && modalEl?.style.display === 'flex') {
-        closeModal();
       }
     });
 
@@ -620,33 +629,51 @@ export class KonaApp {
   }
 
   private setupBottomDrawerTabs(): void {
-    const tabs = document.querySelectorAll('.drawer-tab');
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.drawer-tab[data-target]'));
     const drawerEl = document.getElementById('app-bottom-drawer');
 
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
+    const activateTab = (tab: HTMLButtonElement, moveFocus = false) => {
+      const target = tab.dataset.target;
+      if (!target || !drawerEl) return;
 
-        if (drawerEl?.classList.contains('minimized')) {
-          drawerEl.classList.remove('minimized');
-          this.drawerState = 'normal';
-          this.syncBottomDrawerToggleIcon();
-        }
+      tabs.forEach(t => {
+        const selected = t === tab;
+        t.classList.toggle('active', selected);
+        t.setAttribute('aria-selected', String(selected));
+        t.tabIndex = selected ? 0 : -1;
+      });
 
-        const target = tab.getAttribute('data-target');
-        if (target && drawerEl) {
-          drawerEl.setAttribute('data-active-drawer-tab', target);
-        }
-        document.querySelectorAll('.drawer-pane').forEach(p => p.classList.remove('active'));
-        document.getElementById(`pane-${target}`)?.classList.add('active');
+      if (drawerEl.classList.contains('minimized')) {
+        drawerEl.classList.remove('minimized');
+        this.drawerState = 'normal';
+        this.syncBottomDrawerToggleIcon();
+      }
 
-        if (target === 'waveform') {
-          this.waveformViewer.resize();
-          if (typeof requestAnimationFrame === 'function') {
-            requestAnimationFrame(() => this.waveformViewer.resize());
-          }
+      drawerEl.setAttribute('data-active-drawer-tab', target);
+      document.querySelectorAll('.drawer-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(`pane-${target}`)?.classList.add('active');
+
+      if (target === 'waveform') {
+        this.waveformViewer.resize();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => this.waveformViewer.resize());
         }
+      }
+
+      if (moveFocus) tab.focus();
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateTab(tab));
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex: number | null = null;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex === null) return;
+        event.preventDefault();
+        activateTab(tabs[nextIndex], true);
       });
     });
   }

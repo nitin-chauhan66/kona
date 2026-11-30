@@ -25,35 +25,28 @@ export class DrcPanel {
     const drcContainer = document.querySelector('.drc-panel-container');
     const drcBody = document.getElementById('drc-panel-body');
 
-    const onActivateKey = (e: Event, fn: () => void) => {
-      const ke = e as KeyboardEvent;
-      if (ke.key === 'Enter' || ke.key === ' ') {
-        ke.preventDefault();
-        fn();
-      }
-    };
-
     const toggleDrc = () => {
       if (!drcBody || !drcContainer) return;
       const collapsed = drcContainer.classList.toggle('collapsed');
       drcBody.style.display = collapsed ? 'none' : 'flex';
+      drcToggle?.setAttribute('aria-expanded', String(!collapsed));
     };
     drcToggle?.addEventListener('click', toggleDrc);
-    drcToggle?.addEventListener('keydown', (e) => onActivateKey(e, toggleDrc));
 
     const openDrc = () => {
       this.callbacks.onEnsureVisible();
       if (drcBody && drcContainer) {
         drcContainer.classList.remove('collapsed');
         drcBody.style.display = 'flex';
+        drcToggle?.setAttribute('aria-expanded', 'true');
       }
     };
     drcChip?.addEventListener('click', openDrc);
-    drcChip?.addEventListener('keydown', (e) => onActivateKey(e, openDrc));
   }
 
   public update(diagnostics: DrcDiagnostic[]): void {
     const chipEl = document.getElementById('drc-status-chip');
+    const statusLabelEl = document.getElementById('drc-status-label');
     const badgeEl = document.getElementById('drc-badge-count');
     const panelEl = document.getElementById('drc-panel-body');
 
@@ -63,14 +56,18 @@ export class DrcPanel {
     if (chipEl) {
       if (errors.length > 0) {
         chipEl.className = 'status-chip error md-chip';
-        chipEl.textContent = `${errors.length} DRC Error${errors.length > 1 ? 's' : ''}`;
+        if (statusLabelEl) statusLabelEl.textContent = `${errors.length} DRC Error${errors.length > 1 ? 's' : ''}`;
       } else if (warnings.length > 0) {
         chipEl.className = 'status-chip warning md-chip';
-        chipEl.textContent = `${warnings.length} DRC Warning${warnings.length > 1 ? 's' : ''}`;
+        if (statusLabelEl) statusLabelEl.textContent = `${warnings.length} DRC Warning${warnings.length > 1 ? 's' : ''}`;
       } else {
         chipEl.className = 'status-chip success md-chip';
-        chipEl.textContent = 'DRC Passed';
+        if (statusLabelEl) statusLabelEl.textContent = 'DRC Passed';
       }
+      chipEl.setAttribute(
+        'aria-label',
+        `${statusLabelEl?.textContent || chipEl.textContent}; view design rule diagnostics`
+      );
     }
 
     if (badgeEl) {
@@ -107,11 +104,12 @@ export class DrcPanel {
         : d.netId
           ? `data-focus-net="${escapeHtml(d.netId)}"`
           : '';
+      const itemTag = targetAttr ? 'button type="button"' : 'div';
       return `
-        <div class="drc-item ${d.severity} ${targetAttr ? 'clickable' : ''}" ${targetAttr} title="${targetAttr ? 'Click to focus on canvas' : ''}">
-          <div class="drc-item-rule">${d.rule}</div>
-          <div class="drc-item-msg">${escapeHtml(d.message)}</div>
-        </div>
+        <${itemTag} class="drc-item ${escapeHtml(d.severity)} ${targetAttr ? 'clickable' : ''}" ${targetAttr} ${targetAttr ? 'title="Focus diagnostic on canvas"' : ''}>
+          <span class="drc-item-rule">${escapeHtml(d.rule)}</span>
+          <span class="drc-item-msg">${escapeHtml(d.message)}</span>
+        </${itemTag.split(' ')[0]}>
       `;
     }).join('');
 

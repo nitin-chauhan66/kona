@@ -51,6 +51,14 @@ test('Real App: DOM Initialization and Lifecycle in Browser Environment', async 
 
   const { window } = dom;
 
+  window.structuredClone = globalThis.structuredClone;
+  window.HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '');
+  };
+  window.HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute('open');
+  };
+
   // Mock canvas 2D context for headless DOM testing
   const dummyCtx = {
     save: () => {},
@@ -88,15 +96,26 @@ test('Real App: DOM Initialization and Lifecycle in Browser Environment', async 
   window.eval(bundleJs);
   window.dispatchEvent(new window.Event('DOMContentLoaded'));
 
+  const shortcutsDialog = window.document.getElementById('shortcuts-modal');
+  window.document.getElementById('btn-shortcuts').click();
+  assert.equal(shortcutsDialog.open, true, 'Keyboard shortcuts open as a native dialog');
+  window.document.getElementById('modal-confirm-btn').click();
+  assert.equal(shortcutsDialog.open, false, 'Keyboard shortcuts close through the dialog API');
+
   // 1. Verify Header and DRC status chip
   const drcChip = window.document.getElementById('drc-status-chip');
   assert.ok(drcChip, 'DRC status chip must exist');
+  assert.equal(drcChip.tagName, 'BUTTON', 'DRC status uses native button semantics');
   assert.equal(drcChip.textContent, 'DRC Passed', 'Initial design must pass DRC');
+  assert.ok(drcChip.getAttribute('aria-label').includes('DRC Passed'));
   assert.ok(drcChip.classList.contains('success'), 'Status chip should have success class');
 
   // 2. Verify IP Catalog is populated
   const catalogCards = window.document.querySelectorAll('.catalog-card');
   assert.ok(catalogCards.length >= 7, 'Catalog must list starter IP modules');
+  assert.equal(catalogCards[0].tagName, 'BUTTON', 'Catalog cards use native button semantics');
+  assert.ok(window.document.querySelector('label[for="catalog-search-input"]'), 'Catalog search has a visible label for assistive technology');
+  assert.ok(window.document.getElementById('schematic-canvas').getAttribute('aria-label'), 'Schematic canvas has an accessible name');
 
   // 3. Verify SystemVerilog live preview code output
   const svOutput = window.document.getElementById('sv-code-output');
@@ -118,7 +137,11 @@ test('Real App: DOM Initialization and Lifecycle in Browser Environment', async 
   assert.ok(rtlBadge && rtlBadge.textContent.includes('Clean'), 'RTL quality badge shows Clean');
   const tbTab = window.document.querySelector('.rtl-file-tab[data-rtl-file="top_tb.sv"]');
   tbTab.click();
+  assert.equal(tbTab.getAttribute('aria-selected'), 'true');
   assert.ok(svOutput.textContent.includes('module top_tb;'), 'Switching to top_tb.sv previews testbench');
+  tbTab.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+  assert.equal(window.document.getElementById('rtl-tab-top').getAttribute('aria-selected'), 'true');
+  assert.ok(svOutput.textContent.includes('module top ('), 'Arrow keys switch source tabs');
   window.document.querySelector('.rtl-file-tab[data-rtl-file="top.sv"]').click();
   assert.ok(svOutput.textContent.includes('module top ('), 'Switching back restores top.sv');
 
@@ -129,6 +152,10 @@ test('Real App: DOM Initialization and Lifecycle in Browser Environment', async 
 
   const wavePane = window.document.getElementById('pane-waveform');
   assert.ok(wavePane.classList.contains('active'), 'Waveform pane must be active after click');
+  assert.equal(waveTab.getAttribute('aria-selected'), 'true');
+  waveTab.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  assert.equal(window.document.getElementById('tab-tapeout').getAttribute('aria-selected'), 'true');
+  waveTab.click();
 
   // 6. Test Simulation execution button
   const runSimBtn = window.document.getElementById('btn-run-sim');
@@ -145,6 +172,12 @@ test('Real App: DOM Initialization and Lifecycle in Browser Environment', async 
   const wfContainer = window.document.getElementById('waveform-container');
   assert.ok(wfContainer.innerHTML.includes('wf-sig-name'), 'Waveform viewer should render signal names');
   assert.ok(wfContainer.innerHTML.includes('clk'), 'Waveform viewer should include clk signal');
+  const waveformCanvas = wfContainer.querySelector('#wf-canvas');
+  const cursorInfo = wfContainer.querySelector('#wf-cursor-val');
+  const initialCursor = cursorInfo.textContent;
+  waveformCanvas.focus();
+  waveformCanvas.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  assert.notEqual(cursorInfo.textContent, initialCursor, 'Waveform cursor can be moved with the keyboard');
 
   // 7. Test Template switching
   const templateSelect = window.document.getElementById('template-select');
@@ -226,11 +259,23 @@ test('Real App: DOM Initialization and Lifecycle in Browser Environment', async 
   assert.equal(inspectBtn.disabled, true, 'Inspect button disabled without selection');
   assert.equal(deleteBtn.disabled, true, 'Delete button disabled without selection');
 
-  // Keyboard Enter on a catalog card adds & selects it, enabling canvas actions
+  // Native catalog button activation adds & selects a block, enabling canvas actions
   const firstCard = window.document.querySelector('.catalog-card');
-  firstCard.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  firstCard.focus();
+  firstCard.click();
   assert.equal(inspectBtn.disabled, false, 'Inspect button enables when module added/selected');
   assert.equal(deleteBtn.disabled, false, 'Delete button enables when module added/selected');
+  const instanceNameInput = window.document.getElementById('inspector-inst-name');
+  instanceNameInput.focus();
+  instanceNameInput.dispatchEvent(new window.KeyboardEvent('keydown', {
+    key: 'Enter',
+    keyCode: 229,
+    isComposing: true,
+    bubbles: true
+  }));
+  assert.equal(window.document.activeElement, instanceNameInput, 'IME confirmation Enter does not blur the editor');
+  instanceNameInput.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  assert.notEqual(window.document.activeElement, instanceNameInput, 'A regular Enter still commits the editor');
   deleteBtn.click();
   assert.equal(deleteBtn.disabled, true, 'Delete button disables after removing selected block');
 
@@ -250,7 +295,8 @@ test('Real App: DOM Initialization and Lifecycle in Browser Environment', async 
   simpleBtn.click();
 
   window.document.getElementById('btn-chip-wizard').click();
-  assert.equal(window.document.getElementById('chip-wizard-modal').style.display, 'flex');
+  const wizardDialog = window.document.getElementById('chip-wizard-modal');
+  assert.equal(wizardDialog.open, true);
   const wizName = window.document.getElementById('wizard-chip-name');
   wizName.value = 'My Weather Chip';
   wizName.dispatchEvent(new window.Event('input'));
@@ -259,9 +305,14 @@ test('Real App: DOM Initialization and Lifecycle in Browser Environment', async 
   i2cBox.dispatchEvent(new window.Event('change'));
   window.document.getElementById('btn-wizard-build').click();
 
-  assert.equal(window.document.getElementById('chip-wizard-modal').style.display, 'none');
+  assert.equal(wizardDialog.open, false);
   assert.equal(drcChip.textContent, 'DRC Passed', 'Wizard-built chip with add-ons is auto-wired and DRC clean');
   assert.ok(svOutput.textContent.includes('module my_weather_chip ('), 'Wizard sets clean top module name');
+
+  window.document.getElementById('btn-chip-wizard').click();
+  wizardDialog.dispatchEvent(new window.MouseEvent('pointerdown', { clientX: 10, clientY: 10, bubbles: true }));
+  wizardDialog.dispatchEvent(new window.MouseEvent('pointerup', { clientX: 10, clientY: 10, bubbles: true }));
+  assert.equal(wizardDialog.open, false, 'Pointer light-dismiss closes the modal');
 });
 
 test('Real App: Mobile viewport (390px) auto-collapses drawers and manages overlay scrim', async () => {

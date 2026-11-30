@@ -11,15 +11,16 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%20width=%22100%22%20height=%22100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
 </head>
 <body class="md3-theme">
+  <a class="skip-link" href="#workspace-title">Skip to design workspace</a>
   <!-- Google Material Top App Bar -->
   <header class="app-header md-top-app-bar">
     <div class="brand-group">
-      <button id="btn-toggle-left-sidebar" class="icon-btn md-icon-button sidebar-toggle-btn active" title="Toggle IP Library Drawer" aria-label="Toggle IP Library Drawer">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      <button id="btn-toggle-left-sidebar" class="icon-btn md-icon-button sidebar-toggle-btn active" title="Toggle IP Library Drawer" aria-label="Toggle IP Library Drawer" aria-controls="left-sidebar" aria-expanded="true">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
       </button>
       <div class="brand-logo">
         <div class="logo-icon-wrap">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
           </svg>
         </div>
@@ -30,46 +31,46 @@
 
     <div class="header-center">
       <button id="btn-chip-wizard" class="btn btn-secondary md-btn md-btn-tonal wizard-launch-btn" title="Guided 3-step chip builder for beginners">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
         <span>Chip Wizard</span>
       </button>
       <div id="templates-picker" class="picker-container"></div>
-      <div id="drc-status-chip" class="status-chip success md-chip" title="Click to view DRC diagnostics" role="button" tabindex="0">Checking DRC...</div>
+      <button type="button" id="drc-status-chip" class="status-chip success md-chip" aria-controls="drc-panel-body" aria-label="Checking DRC; view design rule diagnostics"><span id="drc-status-label">Checking DRC...</span></button>
     </div>
 
     <div class="header-actions">
       <!-- M3 Segmented Button Group for Zoom & Fit -->
       <div class="action-btn-group md-segmented-button" role="group" aria-label="Canvas Zoom Controls">
         <button id="btn-zoom-out" class="icon-btn md-icon-button" title="Zoom Out (Scroll Down)" aria-label="Zoom Out">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
-        <button id="btn-zoom-reset" class="icon-btn md-icon-button zoom-label md-segment-label" title="Reset Zoom to 100%">100%</button>
+        <button id="btn-zoom-reset" class="icon-btn md-icon-button zoom-label md-segment-label" title="Reset Zoom to 100%" aria-label="Reset zoom to 100%">100%</button>
         <button id="btn-zoom-in" class="icon-btn md-icon-button" title="Zoom In (Scroll Up)" aria-label="Zoom In">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
         <button id="btn-fit-view" class="icon-btn md-icon-button segment-fit-btn" title="Fit Schematic to Screen (F)" aria-label="Fit to Screen">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
         </button>
       </div>
 
       <button id="btn-share-link" class="btn btn-secondary md-btn md-btn-tonal" title="Copy shareable link to this design">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
         <span class="btn-label">Share</span>
       </button>
 
-      <button id="btn-import-json" class="btn btn-secondary md-btn md-btn-tonal" title="Open / Import a .kona.json netlist">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <button id="btn-import-json" class="btn btn-secondary md-btn md-btn-tonal" title="Open / Import a .kona.json netlist" aria-label="Open or import a Kona design">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <span class="btn-label">Open</span>
       </button>
-      <input type="file" id="import-json-input" accept=".json,.kona.json,application/json" style="display:none;" />
+      <input type="file" id="import-json-input" accept=".json,.kona.json,application/json" style="display:none;" aria-label="Choose a Kona design file" />
 
-      <button id="btn-export-json" class="btn btn-secondary md-btn md-btn-tonal" title="Download .kona.json schematic netlist">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <button id="btn-export-json" class="btn btn-secondary md-btn md-btn-tonal" title="Download .kona.json schematic netlist" aria-label="Export .kona.json schematic netlist">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span class="btn-label">.kona.json</span>
       </button>
 
       <button id="btn-export-sv" class="btn btn-primary md-btn md-btn-filled" title="Export synthesizable SystemVerilog top.sv">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
         <span class="btn-label">Export top.sv</span>
       </button>
 
@@ -78,24 +79,25 @@
       </button>
 
       <button id="btn-shortcuts" class="icon-btn icon-help md-icon-button" title="Keyboard Shortcuts (?)" aria-label="Keyboard Shortcuts">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       </button>
 
-      <button id="btn-toggle-right-sidebar" class="icon-btn md-icon-button sidebar-toggle-btn active" title="Toggle Inspector &amp; DRC Drawer" aria-label="Toggle Inspector Drawer">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      <button id="btn-toggle-right-sidebar" class="icon-btn md-icon-button sidebar-toggle-btn active" title="Toggle Inspector &amp; DRC Drawer" aria-label="Toggle Inspector Drawer" aria-controls="right-sidebar" aria-expanded="true">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
       </button>
     </div>
   </header>
 
   <!-- Main Studio Workspace -->
   <main class="app-workspace">
+    <h1 class="visually-hidden" id="workspace-title" tabindex="-1">Kona chip design workspace</h1>
     <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
     <!-- Left Navigation Drawer: Starter IP Catalog -->
-    <aside class="sidebar-left md-nav-drawer">
+    <aside id="left-sidebar" class="sidebar-left md-nav-drawer" aria-label="Starter IP Library">
       <div class="sidebar-header">
         <div class="sidebar-title-row">
           <div class="sidebar-title-group">
-            <svg class="sidebar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <svg aria-hidden="true" class="sidebar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             <h2>Starter IP Library</h2>
           </div>
           <div class="sidebar-header-right">
@@ -106,19 +108,20 @@
         <p class="subtext">Click or drag any block onto the canvas</p>
 
         <!-- M3 Search Bar -->
-        <div class="catalog-search-wrap md-search-bar">
-          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="catalog-search-input" class="search-input" placeholder="Search IP (e.g. uart, rv32, ram)..." />
-          <button id="catalog-search-clear" class="search-clear-btn" title="Clear search" style="display:none;">&times;</button>
+        <div class="catalog-search-wrap md-search-bar" role="search" aria-label="Search IP library">
+          <svg aria-hidden="true" class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <label class="visually-hidden" for="catalog-search-input">Search IP library</label>
+          <input type="search" id="catalog-search-input" class="search-input" placeholder="Search IP (e.g. uart, rv32, ram)..." />
+          <button type="button" id="catalog-search-clear" class="search-clear-btn" aria-label="Clear search" title="Clear search" style="display:none;">&times;</button>
         </div>
 
         <!-- M3 Filter Chips Row -->
-        <div class="catalog-filter-chips" id="catalog-filter-chips">
-          <button class="md-filter-chip active" data-filter="all">All</button>
-          <button class="md-filter-chip" data-filter="processor">Cores</button>
-          <button class="md-filter-chip" data-filter="peripheral">Peripherals</button>
-          <button class="md-filter-chip" data-filter="memory">Memory</button>
-          <button class="md-filter-chip" data-filter="interconnect">Bus</button>
+        <div class="catalog-filter-chips" id="catalog-filter-chips" role="group" aria-label="Filter modules by category">
+          <button type="button" class="md-filter-chip active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="md-filter-chip" data-filter="processor" aria-pressed="false">Cores</button>
+          <button type="button" class="md-filter-chip" data-filter="peripheral" aria-pressed="false">Peripherals</button>
+          <button type="button" class="md-filter-chip" data-filter="memory" aria-pressed="false">Memory</button>
+          <button type="button" class="md-filter-chip" data-filter="interconnect" aria-pressed="false">Bus</button>
         </div>
       </div>
 
@@ -127,18 +130,18 @@
     <div id="resizer-left-sidebar" class="layout-resizer layout-resizer-vertical resizer-left" role="separator" aria-orientation="vertical" aria-label="Resize IP Library sidebar" aria-valuemin="200" aria-valuemax="520" aria-valuenow="278" tabindex="0" title="Drag to resize IP Library (double-click to reset)"></div>
 
     <!-- Center: Schematic Canvas Viewport -->
-    <section class="canvas-viewport">
-      <canvas id="schematic-canvas"></canvas>
+    <section class="canvas-viewport" aria-label="Schematic canvas workspace">
+      <canvas id="schematic-canvas" tabindex="0" aria-label="Interactive schematic diagram" aria-describedby="canvas-hint-text canvas-stats-text"></canvas>
 
       <!-- M3 Floating Canvas Toolbar (Interactive Tooling) -->
       <div class="canvas-floating-toolbar md-floating-surface" role="toolbar" aria-label="Canvas Tools">
         <div class="canvas-tool-group">
-          <button id="btn-tool-select" class="canvas-tool-btn active" title="Select &amp; Wire Tool (Default)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+          <button id="btn-tool-select" class="canvas-tool-btn active" title="Select &amp; Wire Tool (Default)" aria-pressed="true">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
             <span>Select</span>
           </button>
-          <button id="btn-tool-pan" class="canvas-tool-btn" title="Pan Hand Tool (or hold Space)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+          <button id="btn-tool-pan" class="canvas-tool-btn" title="Pan Hand Tool (or hold Space)" aria-pressed="false">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
             <span>Pan</span>
           </button>
         </div>
@@ -146,22 +149,22 @@
         <div class="toolbar-divider"></div>
 
         <div class="canvas-tool-group">
-          <button id="btn-undo" class="canvas-tool-btn icon-only" title="Undo (Ctrl+Z)" disabled>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          <button id="btn-undo" class="canvas-tool-btn icon-only" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
           </button>
-          <button id="btn-redo" class="canvas-tool-btn icon-only" title="Redo (Ctrl+Y)" disabled>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+          <button id="btn-redo" class="canvas-tool-btn icon-only" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
           </button>
         </div>
 
         <div class="toolbar-divider"></div>
 
         <button id="btn-canvas-fit" class="canvas-tool-btn" title="Fit Schematic to Viewport (F)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
           <span>Fit</span>
         </button>
 
-        <button id="btn-toggle-snap" class="canvas-tool-btn active" title="Toggle 20px Grid Snap">
+        <button id="btn-toggle-snap" class="canvas-tool-btn active" title="Toggle 20px Grid Snap" aria-pressed="true">
           <span class="indicator-dot"></span>
           <span id="snap-status-label">Grid Snap: 20px</span>
         </button>
@@ -170,15 +173,15 @@
 
         <div class="canvas-tool-group">
           <button id="btn-canvas-auto-wire" class="canvas-tool-btn" title="Auto-connect all clock &amp; reset pins">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
             <span>Auto-Wire</span>
           </button>
           <button id="btn-canvas-inspect" class="canvas-tool-btn" title="Inspect Selected Block or Wire" disabled>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
             <span>Inspect</span>
           </button>
           <button id="btn-canvas-delete" class="canvas-tool-btn icon-only danger" title="Delete Selected Block or Wire (Del)" aria-label="Delete Selected" disabled>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
           </button>
         </div>
 
@@ -188,9 +191,9 @@
       </div>
 
       <!-- M3 Floating Assist Banner / Hint -->
-      <div class="canvas-hint md-floating-hint">
+      <div class="canvas-hint md-floating-hint" id="canvas-hint-text">
         <div class="hint-icon-wrap">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v1"/><path d="M12 21v1"/><path d="M4.93 4.93l.7.7"/><path d="M18.36 18.36l.7.7"/><path d="M2 12h1"/><path d="M21 12h1"/><path d="M4.93 19.07l.7-.7"/><path d="M18.36 5.64l.7-.7"/><circle cx="12" cy="12" r="5"/></svg>
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v1"/><path d="M12 21v1"/><path d="M4.93 4.93l.7.7"/><path d="M18.36 18.36l.7.7"/><path d="M2 12h1"/><path d="M21 12h1"/><path d="M4.93 19.07l.7-.7"/><path d="M18.36 5.64l.7-.7"/><circle cx="12" cy="12" r="5"/></svg>
         </div>
         <span>Drag pin to wire &bull; Click wire/block to inspect &bull; F to fit &bull; Space + drag to pan</span>
       </div>
@@ -198,10 +201,10 @@
 
     <!-- Right Sidebar: Parameter Inspector & DRC -->
     <div id="resizer-right-sidebar" class="layout-resizer layout-resizer-vertical resizer-right" role="separator" aria-orientation="vertical" aria-label="Resize Inspector sidebar" aria-valuemin="220" aria-valuemax="560" aria-valuenow="308" tabindex="0" title="Drag to resize Inspector (double-click to reset)"></div>
-    <aside class="sidebar-right md-nav-drawer-right">
+    <aside id="right-sidebar" class="sidebar-right md-nav-drawer-right" aria-label="Inspector and design rule diagnostics">
       <div class="sidebar-tabs md-tab-row">
         <div class="tab-btn active md-tab">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>Inspector</span>
           <div class="md-tab-indicator"></div>
         </div>
@@ -212,35 +215,35 @@
       <!-- Collapsible DRC diagnostics pane at bottom of right sidebar -->
       <div class="drc-panel-container md-surface-container">
         <div id="resizer-drc-panel" class="layout-resizer layout-resizer-horizontal resizer-drc" role="separator" aria-orientation="horizontal" aria-label="Resize DRC Diagnostics panel" aria-valuemin="80" aria-valuemax="420" aria-valuenow="152" tabindex="0" title="Drag to resize DRC Diagnostics (double-click to reset)"></div>
-        <div class="drc-panel-header" id="drc-panel-toggle" role="button" tabindex="0" title="Click to expand/collapse DRC">
-          <div class="drc-header-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <button type="button" class="drc-panel-header" id="drc-panel-toggle" aria-expanded="true" aria-controls="drc-panel-body">
+          <span class="drc-header-title">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span>DRC Diagnostics</span>
-          </div>
+          </span>
           <span class="drc-header-badge md-badge-pill" id="drc-badge-count">0 Errors</span>
-        </div>
+        </button>
         <div id="drc-panel-body" class="drc-panel-body"></div>
       </div>
     </aside>
   </main>
 
   <!-- Bottom Drawer: Split-Screen RTL Preview & Waveform Viewer -->
-  <footer class="app-bottom-drawer md-bottom-sheet" id="app-bottom-drawer" data-active-drawer-tab="rtl">
+  <section class="app-bottom-drawer md-bottom-sheet" id="app-bottom-drawer" data-active-drawer-tab="rtl" aria-label="RTL, simulation, and tape-out outputs">
     <div id="resizer-bottom-drawer" class="layout-resizer layout-resizer-horizontal resizer-bottom" role="separator" aria-orientation="horizontal" aria-label="Resize bottom RTL and Waveform panel" aria-valuemin="88" aria-valuemax="600" aria-valuenow="244" tabindex="0" title="Drag to resize bottom panel (double-click to reset)"></div>
     <div class="drawer-header">
-      <div class="drawer-tabs md-tabs">
-        <button class="drawer-tab active md-tab" data-target="rtl">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      <div class="drawer-tabs md-tabs" role="tablist" aria-label="Output panels">
+        <button type="button" id="tab-rtl" class="drawer-tab active md-tab" role="tab" aria-selected="true" tabindex="0" aria-controls="pane-rtl" data-target="rtl">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           <span>2. SystemVerilog (top.sv)</span>
           <div class="md-tab-indicator"></div>
         </button>
-        <button class="drawer-tab md-tab" data-target="waveform">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <button type="button" id="tab-waveform" class="drawer-tab md-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="pane-waveform" data-target="waveform">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           <span>3. Simulation &amp; Waveforms</span>
           <div class="md-tab-indicator"></div>
         </button>
-        <button class="drawer-tab md-tab" data-target="tapeout">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+        <button type="button" id="tab-tapeout" class="drawer-tab md-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="pane-tapeout" data-target="tapeout">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
           <span>4. Tape-Out &amp; PDK</span>
           <div class="md-tab-indicator"></div>
         </button>
@@ -248,7 +251,7 @@
 
       <div class="drawer-actions">
         <button id="btn-copy-sv" class="btn-sm md-btn md-btn-tonal-sm rtl-only-action" title="Copy active RTL to clipboard">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <span>Copy RTL</span>
         </button>
 
@@ -258,26 +261,26 @@
             <input type="number" id="sim-cycles" value="64" min="8" max="512" step="16" class="kona-input-sm md-number-input" />
           </div>
           <button id="btn-run-sim" class="btn-sm btn-accent md-btn md-btn-primary-sm" title="Run fast in-browser simulation">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             <span>Run Simulation</span>
           </button>
-          <span id="sim-status-msg" class="sim-status">Ready</span>
+          <span id="sim-status-msg" class="sim-status" role="status" aria-live="polite" aria-atomic="true">Ready</span>
         </div>
 
-        <button id="btn-toggle-drawer" class="icon-btn md-icon-button drawer-toggle-btn" title="Toggle Bottom Drawer Size" aria-label="Toggle Bottom Drawer Size">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        <button id="btn-toggle-drawer" class="icon-btn md-icon-button drawer-toggle-btn" title="Toggle Bottom Drawer Size" aria-label="Toggle Bottom Drawer Size" aria-controls="app-bottom-drawer" aria-expanded="true">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
       </div>
     </div>
 
     <div class="drawer-content">
       <!-- Pane 1: Live SystemVerilog Output -->
-      <div id="pane-rtl" class="drawer-pane active">
+      <div id="pane-rtl" class="drawer-pane active" role="tabpanel" aria-labelledby="tab-rtl" tabindex="0">
         <div class="rtl-subbar">
-          <div class="rtl-file-tabs">
-            <button type="button" class="rtl-file-tab active" data-rtl-file="top.sv">top.sv</button>
-            <button type="button" class="rtl-file-tab" data-rtl-file="top_tb.sv">top_tb.sv</button>
-            <button type="button" class="rtl-file-tab" data-rtl-file="asic_ip_library.v">asic_ip_library.v</button>
+          <div class="rtl-file-tabs" role="tablist" aria-label="SystemVerilog source files">
+            <button type="button" id="rtl-tab-top" class="rtl-file-tab active" role="tab" aria-selected="true" tabindex="0" aria-controls="sv-code-panel" data-rtl-file="top.sv">top.sv</button>
+            <button type="button" id="rtl-tab-testbench" class="rtl-file-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="sv-code-panel" data-rtl-file="top_tb.sv">top_tb.sv</button>
+            <button type="button" id="rtl-tab-library" class="rtl-file-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="sv-code-panel" data-rtl-file="asic_ip_library.v">asic_ip_library.v</button>
           </div>
           <div class="rtl-subbar-right">
             <span id="rtl-quality-badge" class="rtl-quality-badge">IEEE 1800-2017 · Clean</span>
@@ -286,34 +289,33 @@
         </div>
         <div class="code-editor-wrap">
           <div class="code-line-numbers" id="code-line-numbers"></div>
-          <pre><code id="sv-code-output" class="language-systemverilog">// Generating SystemVerilog...</code></pre>
+          <pre id="sv-code-panel" role="tabpanel" aria-labelledby="rtl-tab-top" tabindex="0"><code id="sv-code-output" class="language-systemverilog">// Generating SystemVerilog...</code></pre>
         </div>
       </div>
 
       <!-- Pane 2: Waveform Viewer -->
-      <div id="pane-waveform" class="drawer-pane">
+      <div id="pane-waveform" class="drawer-pane" role="tabpanel" aria-labelledby="tab-waveform" tabindex="0">
         <div id="waveform-container"></div>
       </div>
 
       <!-- Pane 3: Open-Source PDK & Factory Tape-Out Workbench -->
-      <div id="pane-tapeout" class="drawer-pane">
+      <div id="pane-tapeout" class="drawer-pane" role="tabpanel" aria-labelledby="tab-tapeout" tabindex="0">
         <div id="tapeout-container"></div>
       </div>
     </div>
-  </footer>
+  </section>
 
   <!-- Toast Notification Container (M3 Snackbars) -->
-  <div id="toast-container" class="toast-container"></div>
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
 
   <!-- Google Material 3 Modal Dialog: Keyboard Shortcuts -->
-  <div id="shortcuts-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
-    <div class="modal-card md-dialog">
+  <dialog id="shortcuts-modal" class="modal-card md-dialog" closedby="any" aria-labelledby="shortcuts-title">
       <div class="modal-header md-dialog-header">
         <div class="dialog-title-group">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="14" y1="8" x2="14" y2="8"/><line x1="18" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="6" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="18" y2="16"/></svg>
-          <h3 id="shortcuts-title">Keyboard Shortcuts</h3>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="14" y1="8" x2="14" y2="8"/><line x1="18" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="6" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="18" y2="16"/></svg>
+          <h1 id="shortcuts-title">Keyboard Shortcuts</h1>
         </div>
-        <button id="modal-close-btn" class="modal-close md-icon-button" aria-label="Close dialog">&times;</button>
+        <button type="button" id="modal-close-btn" class="modal-close md-icon-button" aria-label="Close dialog">&times;</button>
       </div>
       <div class="modal-body md-dialog-body">
         <div class="shortcut-row">
@@ -346,24 +348,21 @@
         </div>
       </div>
       <div class="md-dialog-actions">
-        <button id="modal-confirm-btn" class="btn btn-primary md-btn md-btn-filled">Got it</button>
+        <button type="button" id="modal-confirm-btn" class="btn btn-primary md-btn md-btn-filled" autofocus>Got it</button>
       </div>
-    </div>
-  </div>
+  </dialog>
 
   <!-- Guided 3-Step Chip Builder Wizard Modal -->
-  <div id="chip-wizard-modal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
-    <div class="modal-card md-dialog wizard-dialog">
+  <dialog id="chip-wizard-modal" class="modal-card md-dialog wizard-dialog" closedby="any" aria-labelledby="wizard-title">
       <div class="modal-header md-dialog-header">
         <div class="dialog-title-group">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
-          <h3 id="wizard-title">Build a Chip in 30 Seconds</h3>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+          <h1 id="wizard-title">Build a Chip in 30 Seconds</h1>
         </div>
-        <button id="wizard-close-btn" class="modal-close md-icon-button" aria-label="Close wizard">&times;</button>
+        <button type="button" id="wizard-close-btn" class="modal-close md-icon-button" aria-label="Close wizard">&times;</button>
       </div>
       <div id="chip-wizard-body" class="wizard-body"></div>
-    </div>
-  </div>
+  </dialog>
 
   <script type="module" src="bundle.js"></script>
 </body>
